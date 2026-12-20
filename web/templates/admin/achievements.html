@@ -1,0 +1,160 @@
+{{define "content"}}
+<div class="space-y-8">
+  <div class="border-b border-border pb-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="page-title">Achievements &amp; Awards</h1>
+        <p class="mt-2 text-sm text-muted">Manage competition honors, awards, and dates displayed on /about and in Person JSON-LD.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/about#achievements-heading" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          {{template "icon" "external"}}
+          <span>View on /about</span>
+        </a>
+      </div>
+    </div>
+    {{template "cms_subnav" .}}
+  </div>
+
+  {{if index .Errors "_form"}}
+    <div role="alert" class="rounded-sm border border-danger/50 bg-surface-elevated px-4 py-3 text-sm text-danger">
+      <strong>Could not save achievements:</strong> {{index .Errors "_form"}}
+    </div>
+  {{end}}
+
+  <form action="{{.Action}}" method="POST" class="space-y-6">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
+    <section aria-labelledby="ach-list-heading" class="rounded-md border border-border bg-surface p-6 space-y-5" data-repeater="achievements">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="ach-list-heading" class="section-title">Awards Timeline</h2>
+        <button type="button" data-repeater-add="achievements" class="btn btn-secondary text-sm">+ Add Achievement</button>
+      </div>
+
+      <div data-repeater-list="achievements" class="space-y-5">
+        {{range $i, $a := .Achievements}}
+          <div data-repeater-item class="rounded-sm border border-border bg-surface-elevated p-5 space-y-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label class="label text-xs">Award Title <span aria-hidden="true" class="text-accent">*</span></label>
+                <input type="text" name="ach_title" value="{{$a.Title}}" required data-ach-title class="input text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">Event / Competition <span aria-hidden="true" class="text-accent">*</span></label>
+                <input type="text" name="ach_org" value="{{$a.Organization}}" required class="input text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">Organizer</label>
+                <input type="text" name="ach_organizer" value="{{$a.Organizer}}" class="input text-sm">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-4 sm:items-end">
+              <div>
+                <label class="label text-xs">Location</label>
+                <input type="text" name="ach_location" value="{{$a.Location}}" class="input text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">Display Date</label>
+                <input type="text" name="ach_date" value="{{$a.Date}}" placeholder="July 7th 2025" class="input text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">ISO Date (YYYY-MM-DD)</label>
+                <input type="text" name="ach_date_iso" value="{{$a.DateISO}}" placeholder="2025-07-07" class="input font-mono text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">Discipline</label>
+                <input type="text" name="ach_discipline" value="{{$a.Discipline}}" placeholder="Web Technologies" class="input text-sm">
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="label mb-0 text-xs">Description</label>
+                <button
+                  type="button"
+                  data-ai-trigger
+                  data-ai-context="achievement"
+                  data-ai-closest="[data-repeater-item]"
+                  data-ai-target="textarea[name='ach_description']"
+                  data-ai-title-source="input[data-ach-title]"
+                  class="inline-flex min-h-9 items-center rounded-sm border border-accent/50 bg-accent/10 px-3 text-xs font-medium text-accent hover:bg-accent hover:text-black"
+                >
+                  AI Copywrite
+                </button>
+              </div>
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <textarea name="ach_description" rows="3" class="input min-h-24 flex-1 text-sm">{{$a.Description}}</textarea>
+                <button type="button" data-repeater-remove class="btn btn-danger px-4 text-xs">Remove</button>
+              </div>
+            </div>
+          </div>
+        {{end}}
+      </div>
+
+      <template data-repeater-template="achievements">
+        <div data-repeater-item class="rounded-sm border border-border bg-surface-elevated p-5 space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label class="label text-xs">Award Title <span aria-hidden="true" class="text-accent">*</span></label>
+              <input type="text" name="ach_title" value="" required data-ach-title class="input text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">Event / Competition <span aria-hidden="true" class="text-accent">*</span></label>
+              <input type="text" name="ach_org" value="" required class="input text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">Organizer</label>
+              <input type="text" name="ach_organizer" value="" class="input text-sm">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-4 sm:items-end">
+            <div>
+              <label class="label text-xs">Location</label>
+              <input type="text" name="ach_location" value="" class="input text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">Display Date</label>
+              <input type="text" name="ach_date" value="" class="input text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">ISO Date (YYYY-MM-DD)</label>
+              <input type="text" name="ach_date_iso" value="" placeholder="2025-07-07" class="input font-mono text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">Discipline</label>
+              <input type="text" name="ach_discipline" value="Web Technologies" class="input text-sm">
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="label mb-0 text-xs">Description</label>
+              <button
+                type="button"
+                data-ai-trigger
+                data-ai-context="achievement"
+                data-ai-closest="[data-repeater-item]"
+                data-ai-target="textarea[name='ach_description']"
+                data-ai-title-source="input[data-ach-title]"
+                class="inline-flex min-h-9 items-center rounded-sm border border-accent/50 bg-accent/10 px-3 text-xs font-medium text-accent hover:bg-accent hover:text-black"
+              >
+                AI Copywrite
+              </button>
+            </div>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <textarea name="ach_description" rows="3" class="input min-h-24 flex-1 text-sm"></textarea>
+              <button type="button" data-repeater-remove class="btn btn-danger px-4 text-xs">Remove</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <div class="flex justify-end">
+      <button type="submit" class="btn btn-primary">Save Achievements</button>
+    </div>
+  </form>
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

@@ -1,0 +1,112 @@
+{{define "content"}}
+<div class="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+  {{template "breadcrumbs" .Breadcrumbs}}
+
+  <article>
+    <header class="mb-8">
+      <h1 class="page-title">{{.Project.Title}}</h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+        {{.Project.Summary}}
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        {{range .Project.TechStack}}
+          <a href="/projects?tech={{.}}" class="chip transition-colors hover:border-accent hover:text-accent">{{.}}</a>
+        {{end}}
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        {{if .Project.LiveURL}}
+          <a href="{{.Project.LiveURL}}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <span>Open live project</span>
+            {{template "icon" "external"}}
+          </a>
+        {{end}}
+        {{if .Project.RepoURL}}
+          <a href="{{.Project.RepoURL}}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            {{template "icon" "github"}}
+            <span>View source</span>
+          </a>
+        {{end}}
+        {{if and (not .Project.LiveURL) (not .Project.RepoURL)}}
+          <span class="chip">Internal Platform</span>
+        {{end}}
+        <a href="/projects" class="btn btn-secondary">All projects</a>
+      </div>
+    </header>
+
+    {{if .Project.ImageURL}}
+      <figure class="mb-10 overflow-hidden rounded-lg border border-border bg-surface-elevated">
+        <img
+          src="{{.Project.ImageURL}}"
+          alt="{{.Project.Title}} screenshot"
+          width="1280"
+          height="800"
+          fetchpriority="high"
+          class="aspect-[16/10] w-full object-cover"
+        >
+      </figure>
+    {{end}}
+
+    {{if .TOC}}
+      <details class="mb-8 rounded-md border border-border bg-surface p-5">
+        <summary class="text-sm font-semibold text-white">Table of contents</summary>
+        <ul class="mt-3 space-y-2 text-sm">
+          {{range .TOC}}
+            <li class="{{if eq .Level 3}}pl-4{{end}}">
+              <a href="#{{.ID}}" class="text-muted transition-colors hover:text-accent">{{.Text}}</a>
+            </li>
+          {{end}}
+        </ul>
+      </details>
+    {{end}}
+
+    <div class="prose-content">
+      {{if .DescriptionHTML}}
+        {{.DescriptionHTML}}
+      {{else}}
+        <p>{{.Project.Summary}}</p>
+      {{end}}
+    </div>
+  </article>
+
+  {{if or .PrevProject .NextProject}}
+  <nav aria-label="Project navigation" class="mt-12 grid grid-cols-1 gap-4 border-t border-border pt-8 sm:grid-cols-2">
+    <div>
+      {{if .PrevProject}}
+        <a href="{{.PrevProject.URL}}" class="block rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent">
+          <span class="block text-xs text-subtle">Previous project</span>
+          <span class="mt-1 block font-medium text-white">{{.PrevProject.Title}}</span>
+        </a>
+      {{end}}
+    </div>
+    <div class="sm:text-right">
+      {{if .NextProject}}
+        <a href="{{.NextProject.URL}}" class="block rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent">
+          <span class="block text-xs text-subtle">Next project</span>
+          <span class="mt-1 block font-medium text-white">{{.NextProject.Title}}</span>
+        </a>
+      {{end}}
+    </div>
+  </nav>
+  {{end}}
+
+  {{if .Related}}
+  <section aria-labelledby="related-projects-heading" class="mt-14 border-t border-border pt-10">
+    <h2 id="related-projects-heading" class="section-title mb-6">Related Projects</h2>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {{range .Related}}
+        <article class="rounded-md border border-border bg-surface p-5 transition-colors hover:border-accent">
+          <h3 class="text-lg font-semibold text-white">
+            <a href="{{.URL}}" class="hover:text-accent">{{.Title}}</a>
+          </h3>
+          <p class="mt-2 text-sm text-muted">{{truncate .Summary 110}}</p>
+        </article>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

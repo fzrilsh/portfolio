@@ -1,0 +1,66 @@
+{{define "content"}}
+<div class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+  <header class="mb-10">
+    <a href="/blog" class="inline-flex min-h-11 items-center text-sm text-muted hover:text-accent">All blog articles</a>
+    <h1 class="page-title mt-3">Tag: #{{.Tag}}</h1>
+    <div class="mt-4 h-1 w-14 bg-accent"></div>
+    <p class="mt-4 text-base text-muted">
+      {{.Total}} {{if eq .Total 1}}article{{else}}articles{{end}} tagged with #{{.Tag}}.
+    </p>
+  </header>
+
+  {{if .Tags}}
+  <nav aria-label="Browse all tags" class="mb-10 flex flex-wrap items-center gap-2">
+    <a href="/blog" class="chip-link">All</a>
+    {{range .Tags}}
+      <a href="{{.URL}}" class="chip-link" {{if .Active}}aria-current="true"{{end}}>
+        #{{.Name}} ({{.Count}})
+      </a>
+    {{end}}
+  </nav>
+  {{end}}
+
+  {{if .Posts}}
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {{range .Posts}}
+        <article class="flex flex-col justify-between rounded-md border border-border bg-surface p-6 transition-colors hover:border-accent">
+          <div>
+            <div class="mb-3 flex flex-wrap items-center gap-3 text-xs text-subtle">
+              <time datetime="{{isoDate .PublishedAt}}">{{fmtDate .PublishedAt}}</time>
+              <span aria-hidden="true">|</span>
+              <span>{{.ReadingTime}} min read</span>
+            </div>
+            <h2 class="text-xl font-semibold leading-snug text-white">
+              <a href="{{.URL}}" class="transition-colors hover:text-accent">{{.Title}}</a>
+            </h2>
+            {{if .Excerpt}}
+              <p class="mt-3 text-sm leading-relaxed text-muted">{{.Excerpt}}</p>
+            {{end}}
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <div class="flex flex-wrap gap-1.5">
+              {{range .Tags}}
+                <a href="/blog/tags/{{lower .}}" class="chip transition-colors hover:border-accent hover:text-accent">#{{.}}</a>
+              {{end}}
+            </div>
+            <a href="{{.URL}}" class="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:text-white sm:min-h-0">
+              Read article
+            </a>
+          </div>
+        </article>
+      {{end}}
+    </div>
+
+    {{template "pagination" .Pagination}}
+  {{else}}
+    <div class="rounded-md border border-border bg-surface p-10 text-center">
+      <h2 class="text-xl font-semibold text-white">No articles for #{{.Tag}}</h2>
+      <p class="mt-2 text-sm text-muted">Browse all published posts in the blog index.</p>
+      <a href="/blog" class="btn btn-secondary mt-6">Back to blog</a>
+    </div>
+  {{end}}
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

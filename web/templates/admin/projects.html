@@ -1,0 +1,76 @@
+{{define "content"}}
+<div class="space-y-8">
+  <div class="border-b border-border pb-6">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="page-title">Portfolio Projects</h1>
+        <p class="mt-2 text-sm text-muted">Create, reorder, feature, and edit portfolio case studies.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/admin/projects/new" class="btn btn-primary">+ New Project</a>
+      </div>
+    </div>
+    {{template "cms_subnav" .}}
+  </div>
+
+  {{if .Projects}}
+    <div class="overflow-x-auto rounded-md border border-border bg-surface">
+      <table class="w-full border-collapse text-left text-sm">
+        <caption class="sr-only">Portfolio projects management table</caption>
+        <thead class="border-b border-border bg-surface-elevated text-xs uppercase tracking-wider text-subtle">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Project</th>
+            <th scope="col" class="px-4 py-3 font-medium">Tech Stack</th>
+            <th scope="col" class="px-4 py-3 font-medium">Visibility</th>
+            <th scope="col" class="px-4 py-3 font-medium">Sort Order</th>
+            <th scope="col" class="px-4 py-3 text-right font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          {{range .Projects}}
+            <tr class="hover:bg-surface-elevated/60">
+              <td class="px-4 py-3.5">
+                <a href="/admin/projects/{{.ID}}/edit" class="font-medium text-white hover:text-accent">{{.Title}}</a>
+                <div class="mt-0.5 font-mono text-xs text-subtle">/{{.Slug}}</div>
+              </td>
+              <td class="px-4 py-3.5 text-muted">
+                {{join .TechStack ", "}}
+              </td>
+              <td class="px-4 py-3.5">
+                {{if .Featured}}
+                  <span class="inline-flex items-center rounded-xs border border-accent/40 bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">Featured</span>
+                {{else}}
+                  <span class="text-xs text-subtle">Projects page only</span>
+                {{end}}
+              </td>
+              <td class="px-4 py-3.5 text-muted">{{.SortOrder}}</td>
+              <td class="px-4 py-3.5">
+                <div class="flex flex-wrap justify-end gap-2">
+                  <a href="/admin/projects/{{.ID}}/edit" class="inline-flex min-h-11 items-center rounded-sm border border-border-strong px-3 text-xs font-medium text-white hover:border-accent hover:text-accent sm:min-h-9">Edit</a>
+                  <a href="{{.URL}}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-sm border border-border-strong px-3 text-xs font-medium text-muted hover:border-accent hover:text-white sm:min-h-9">View</a>
+                  <button
+                    type="button"
+                    data-delete-action="/admin/projects/{{.ID}}/delete"
+                    data-delete-title="{{.Title}}"
+                    class="inline-flex min-h-11 items-center rounded-sm border border-danger/60 px-3 text-xs font-medium text-danger hover:bg-danger hover:text-black sm:min-h-9"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  {{else}}
+    <div class="rounded-md border border-border bg-surface p-10 text-center">
+      <h2 class="text-xl font-semibold text-white">No projects yet</h2>
+      <p class="mt-2 text-sm text-muted">Add your first portfolio project to display it on /projects.</p>
+      <a href="/admin/projects/new" class="btn btn-primary mt-6">+ New Project</a>
+    </div>
+  {{end}}
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

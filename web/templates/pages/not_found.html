@@ -1,0 +1,20 @@
+{{define "content"}}
+<div class="mx-auto max-w-2xl px-5 py-20 text-center sm:px-8 sm:py-28">
+  <p class="font-mono text-sm font-medium uppercase tracking-widest text-accent">
+    HTTP {{if .StatusCode}}{{.StatusCode}}{{else}}404{{end}}
+  </p>
+  <h1 class="page-title mt-3">
+    {{if .Heading}}{{.Heading}}{{else}}Page not found{{end}}
+  </h1>
+  <p class="mt-4 text-base text-muted">
+    {{if .Message}}{{.Message}}{{else}}The page you requested does not exist or may have been moved.{{end}}
+  </p>
+  <div class="mt-8 flex flex-wrap justify-center gap-4">
+    <a href="/" class="btn btn-primary">Go to Home</a>
+    <a href="/blog" class="btn btn-secondary">Browse Blog</a>
+    <a href="/projects" class="btn btn-secondary">View Projects</a>
+  </div>
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

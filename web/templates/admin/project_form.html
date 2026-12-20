@@ -1,0 +1,230 @@
+{{define "content"}}
+<div class="space-y-6">
+  <div class="border-b border-border pb-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <a href="/admin/projects" class="inline-flex min-h-11 items-center text-sm text-muted hover:text-accent sm:min-h-0">Back to Projects</a>
+        <h1 class="page-title mt-1">{{if .IsNew}}New Project{{else}}Edit Project{{end}}</h1>
+        <p class="mt-2 text-sm text-muted">Configure project summary, Markdown case study, tech stack, and display order.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        {{if .Form.PublicURL}}
+          <a href="{{.Form.PublicURL}}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            {{template "icon" "external"}}
+            <span>View project</span>
+          </a>
+        {{end}}
+        {{if and (not .IsNew) .DeleteURL}}
+          <button
+            type="button"
+            data-delete-action="{{.DeleteURL}}"
+            data-delete-title="{{.Form.Title}}"
+            class="btn btn-danger"
+          >
+            Delete project
+          </button>
+        {{end}}
+      </div>
+    </div>
+    {{template "cms_subnav" .}}
+  </div>
+
+  {{if index .Errors "_form"}}
+    <div role="alert" class="rounded-sm border border-danger/50 bg-surface-elevated px-4 py-3 text-sm text-danger">
+      <strong>Could not save project:</strong> {{index .Errors "_form"}}
+    </div>
+  {{end}}
+
+  <form action="{{.Action}}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
+    <div class="space-y-6 lg:col-span-8">
+      <div>
+        <label for="title" class="label">Project Title <span aria-hidden="true" class="text-accent">*</span></label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          value="{{.Form.Title}}"
+          required
+          data-slug-source
+          class="input"
+          {{if index .Errors "title"}}aria-invalid="true" aria-describedby="title-error"{{end}}
+        >
+        {{if index .Errors "title"}}<p id="title-error" class="field-error">{{index .Errors "title"}}</p>{{end}}
+      </div>
+
+      <div>
+        <label for="slug" class="label">URL Slug</label>
+        <input
+          type="text"
+          id="slug"
+          name="slug"
+          value="{{.Form.Slug}}"
+          data-slug-target
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          class="input font-mono text-sm"
+          aria-describedby="slug-hint{{if index .Errors "slug"}} slug-error{{end}}"
+          {{if index .Errors "slug"}}aria-invalid="true"{{end}}
+        >
+        <p id="slug-hint" class="hint">Leave blank to auto-generate. Served at /projects/{slug}.</p>
+        {{if index .Errors "slug"}}<p id="slug-error" class="field-error">{{index .Errors "slug"}}</p>{{end}}
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="summary" class="label">Summary <span aria-hidden="true" class="text-accent">*</span></label>
+          <button
+            type="button"
+            data-ai-trigger
+            data-ai-context="project_summary"
+            data-ai-target="#summary"
+            data-ai-title-source="#title"
+            class="inline-flex min-h-8 items-center rounded-sm border border-accent/50 bg-accent/10 px-2.5 text-xs font-medium text-accent hover:bg-accent hover:text-black"
+          >
+            AI Copywrite
+          </button>
+        </div>
+        <textarea
+          id="summary"
+          name="summary"
+          rows="3"
+          required
+          class="input min-h-24"
+          {{if index .Errors "summary"}}aria-invalid="true" aria-describedby="summary-error"{{end}}
+        >{{.Form.Summary}}</textarea>
+        {{if index .Errors "summary"}}<p id="summary-error" class="field-error">{{index .Errors "summary"}}</p>{{end}}
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="description_md" class="label">Case Study Write-Up (Markdown)</label>
+          <button
+            type="button"
+            data-ai-trigger
+            data-ai-context="project_description"
+            data-ai-target="#description_md"
+            data-ai-title-source="#title"
+            class="inline-flex min-h-8 items-center rounded-sm border border-accent/50 bg-accent/10 px-2.5 text-xs font-medium text-accent hover:bg-accent hover:text-black"
+          >
+            AI Copywrite
+          </button>
+        </div>
+        <textarea
+          id="description_md"
+          name="description_md"
+          rows="14"
+          placeholder="Optional detailed architecture notes and outcomes in Markdown."
+          class="input min-h-72 font-mono text-sm leading-relaxed"
+        >{{.Form.DescriptionMD}}</textarea>
+      </div>
+    </div>
+
+    <aside class="space-y-6 lg:col-span-4">
+      <div class="rounded-md border border-border bg-surface p-5 space-y-5">
+        <div>
+          <label for="tech_stack" class="label">Tech Stack</label>
+          <input
+            type="text"
+            id="tech_stack"
+            name="tech_stack"
+            value="{{.Form.TechStack}}"
+            placeholder="Go, PostgreSQL, Tailwind CSS"
+            class="input text-sm"
+          >
+          <p class="hint">Comma-separated technologies.</p>
+        </div>
+
+        <div>
+          <label for="live_url" class="label">Live URL</label>
+          <input
+            type="url"
+            id="live_url"
+            name="live_url"
+            value="{{.Form.LiveURL}}"
+            placeholder="https://example.com"
+            class="input text-sm"
+          >
+        </div>
+
+        <div>
+          <label for="repo_url" class="label">Repository URL</label>
+          <input
+            type="url"
+            id="repo_url"
+            name="repo_url"
+            value="{{.Form.RepoURL}}"
+            placeholder="https://github.com/fzrilsh/..."
+            class="input text-sm"
+          >
+        </div>
+
+        <div>
+          <label for="image_url" class="label">Screenshot Image URL</label>
+          <input
+            type="text"
+            id="image_url"
+            name="image_url"
+            value="{{.Form.ImageURL}}"
+            placeholder="/static/images/portfolio_..."
+            class="input text-sm"
+          >
+          <div class="mt-3">
+            <label for="image_file" class="btn btn-secondary w-full text-sm">Upload screenshot</label>
+            <input
+              type="file"
+              id="image_file"
+              name="image_file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              data-image-upload-for="image_url"
+              class="sr-only"
+            >
+            <p id="image_url-status" class="hint" aria-live="polite"></p>
+          </div>
+
+          <img
+            id="image_url-preview"
+            src="{{.Form.ImageURL}}"
+            alt="Project screenshot preview"
+            width="640"
+            height="400"
+            class="mt-3 aspect-[16/10] w-full rounded-sm border border-border object-cover {{if not .Form.ImageURL}}hidden{{end}}"
+          >
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="sort_order" class="label">Sort Order</label>
+            <input
+              type="number"
+              id="sort_order"
+              name="sort_order"
+              min="1"
+              value="{{.Form.SortOrder}}"
+              aria-describedby="sort-order-hint"
+              class="input text-sm"
+            >
+          </div>
+          <div class="flex items-end pb-2">
+            <label for="featured" class="flex min-h-11 items-center gap-2.5 text-sm font-medium text-white">
+              <input type="checkbox" id="featured" name="featured" value="on" {{if .Form.Featured}}checked{{end}} class="h-4 w-4 accent-accent">
+              <span>Featured</span>
+            </label>
+          </div>
+          <p id="sort-order-hint" class="hint col-span-2 mt-0">Position in the list (1 = first). Choosing an existing number automatically shifts lower items down.</p>
+        </div>
+
+        <div class="border-t border-border pt-4">
+          <button type="submit" class="btn btn-primary w-full">
+            {{if .IsNew}}Create project{{else}}Save changes{{end}}
+          </button>
+        </div>
+      </div>
+    </aside>
+  </form>
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

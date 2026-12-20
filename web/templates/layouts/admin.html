@@ -1,0 +1,192 @@
+{{define "admin"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.SEO.Title}}</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#000000">
+  {{if .CSRFToken}}<meta name="csrf-token" content="{{.CSRFToken}}">{{end}}
+  <link rel="icon" type="image/png" href="{{asset "images/logo.png"}}">
+  <link rel="shortcut icon" type="image/png" href="{{asset "images/logo.png"}}">
+  <link rel="apple-touch-icon" href="{{asset "images/logo.png"}}">
+  <link rel="stylesheet" href="{{asset "css/app.css"}}">
+  {{block "head_extra" .}}{{end}}
+</head>
+<body class="min-h-screen flex flex-col bg-background text-foreground">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  {{if .IsAdmin}}
+  <header class="border-b border-border bg-surface">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+      <div class="flex items-center gap-6">
+        <a href="/admin" class="inline-flex min-h-11 items-center gap-2.5 text-base font-semibold text-white hover:text-accent">
+          <img src="/static/images/logo.png" alt="" width="28" height="28" class="h-7 w-7 object-contain">
+          <span>Portfolio CMS</span>
+        </a>
+
+        <nav aria-label="Admin" class="hidden md:flex md:items-center md:gap-5">
+          <a href="/admin" class="nav-link inline-flex min-h-11 items-center text-sm text-muted hover:text-white" {{if eq .ActiveNav "dashboard"}}aria-current="page"{{end}}>Dashboard</a>
+          <a href="/admin/settings" class="nav-link inline-flex min-h-11 items-center text-sm text-muted hover:text-white" {{if eq .ActiveNav "settings"}}aria-current="page"{{end}}>Settings</a>
+        </nav>
+      </div>
+
+      <div class="hidden md:flex md:items-center md:gap-3">
+        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary text-sm">
+          {{template "icon" "external"}}
+          <span>View Site</span>
+        </a>
+        <form action="/admin/logout" method="POST">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <button type="submit" class="btn btn-secondary text-sm">Log out ({{.AdminUser}})</button>
+        </form>
+      </div>
+
+      <button
+        id="mobile-menu-open"
+        type="button"
+        class="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-sm border border-border-strong px-3 text-sm font-medium text-white hover:border-accent hover:text-accent md:hidden"
+        aria-controls="mobile-drawer"
+        aria-expanded="false"
+        aria-label="Open admin menu"
+      >
+        {{template "icon" "menu"}}
+        <span>Menu</span>
+      </button>
+    </div>
+  </header>
+
+  <dialog id="mobile-drawer" class="mobile-drawer" aria-label="Admin navigation">
+    <div class="flex h-full flex-col justify-between p-6">
+      <div>
+        <div class="mb-6 flex items-center justify-between border-b border-border pb-4">
+          <span class="text-base font-semibold text-white">Admin Menu</span>
+          <button
+            id="mobile-menu-close"
+            type="button"
+            autofocus
+            class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-border-strong text-white hover:border-accent hover:text-accent"
+            aria-label="Close admin menu"
+          >
+            {{template "icon" "close"}}
+          </button>
+        </div>
+
+        <nav aria-label="Mobile admin" class="flex flex-col gap-2">
+          <a href="/admin" class="nav-link flex min-h-11 items-center rounded-sm px-3 text-lg text-muted hover:bg-surface-elevated hover:text-white" {{if eq .ActiveNav "dashboard"}}aria-current="page"{{end}}>Dashboard</a>
+          <a href="/admin/settings" class="nav-link flex min-h-11 items-center rounded-sm px-3 text-lg text-muted hover:bg-surface-elevated hover:text-white" {{if eq .ActiveNav "settings"}}aria-current="page"{{end}}>Settings</a>
+          <a href="/" target="_blank" rel="noopener noreferrer" class="flex min-h-11 items-center gap-2 rounded-sm px-3 text-lg text-muted hover:bg-surface-elevated hover:text-white">
+            <span>View Site</span>
+            {{template "icon" "external"}}
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-border pt-5">
+        <form action="/admin/logout" method="POST">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <button type="submit" class="btn btn-secondary w-full">Log out ({{.AdminUser}})</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+  {{end}}
+
+  <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
+    {{if .Flash}}
+      <div role="status" class="mb-6 rounded-sm border border-success/50 bg-surface-elevated px-4 py-3 text-sm text-success">
+        <strong>Saved:</strong> {{.Flash}}
+      </div>
+    {{end}}
+    {{if .FlashError}}
+      <div role="alert" class="mb-6 rounded-sm border border-danger/50 bg-surface-elevated px-4 py-3 text-sm text-danger">
+        <strong>Error:</strong> {{.FlashError}}
+      </div>
+    {{end}}
+
+    {{template "content" .}}
+  </main>
+
+  {{if .IsAdmin}}
+  <dialog id="delete-confirm-dialog" aria-labelledby="delete-confirm-title" class="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-md border border-border-strong bg-surface-elevated p-6 text-white">
+    <h2 id="delete-confirm-title" class="text-xl font-semibold text-white">Confirm deletion</h2>
+    <p class="mt-2 text-sm text-muted">
+      Are you sure you want to permanently delete <strong id="delete-confirm-target" class="text-white">this item</strong>? This action cannot be undone.
+    </p>
+    <div class="mt-6 flex flex-wrap justify-end gap-3">
+      <button id="delete-confirm-cancel" type="button" autofocus class="btn btn-secondary">Cancel</button>
+      <form id="delete-confirm-form" action="" method="POST">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        <button type="submit" class="btn btn-danger">Delete permanently</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="ai-copywriter-dialog" aria-labelledby="ai-copywriter-title" class="m-auto w-[min(44rem,calc(100vw-1.5rem))] rounded-md border border-border-strong bg-surface-elevated p-6 text-white">
+    <div class="flex items-start justify-between gap-4 border-b border-border pb-4">
+      <div>
+        <h2 id="ai-copywriter-title" class="text-xl font-semibold text-white">AI Copywriter</h2>
+        <p class="mt-1 text-xs text-muted">Powered by Gemini with antislop-copywriting rules (no buzzwords, no em dashes, no invented facts).</p>
+      </div>
+      <button id="ai-close-btn" type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-border-strong text-white hover:border-accent hover:text-accent" aria-label="Close AI Copywriter">
+        {{template "icon" "close"}}
+      </button>
+    </div>
+
+    <div class="mt-5 space-y-4">
+      {{if not .AIEnabled}}
+        <div role="status" class="rounded-sm border border-warning/50 bg-surface px-4 py-3 text-sm text-warning">
+          Gemini API key is not configured yet. <a href="/admin/settings" class="underline hover:text-white">Open Settings</a> to add your key.
+        </div>
+      {{end}}
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="ai-action" class="label text-xs">Action</label>
+          <select id="ai-action" class="input text-sm">
+            <option value="draft">Draft from notes</option>
+            <option value="polish">Polish &amp; clarify</option>
+            <option value="antislop_clean">Antislop clean</option>
+            <option value="seo_excerpt">Generate SEO excerpt</option>
+          </select>
+        </div>
+        <div>
+          <label for="ai-language" class="label text-xs">Language</label>
+          <select id="ai-language" class="input text-sm">
+            <option value="auto">Auto (match draft / settings)</option>
+            <option value="en">English</option>
+            <option value="id">Bahasa Indonesia</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="ai-instructions" class="label text-xs">Topic / Bullet Notes / Instructions</label>
+        <textarea id="ai-instructions" rows="3" placeholder="Optional: what facts, technical stack, or angle should be covered?" class="input min-h-20 text-sm"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span id="ai-status" class="text-xs text-subtle" aria-live="polite"></span>
+        <button id="ai-generate-btn" type="button" class="btn btn-primary text-sm" {{if not .AIEnabled}}disabled{{end}}>Generate copy</button>
+      </div>
+
+      <div id="ai-error" role="alert" class="hidden rounded-sm border border-danger/50 bg-surface px-4 py-3 text-sm text-danger"></div>
+
+      <div>
+        <label for="ai-output" class="label text-xs">Generated Output (editable before applying)</label>
+        <textarea id="ai-output" rows="7" placeholder="Generated text will appear here..." class="input min-h-36 font-mono text-xs leading-relaxed"></textarea>
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap justify-end gap-3 border-t border-border pt-4">
+      <button id="ai-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+      <button id="ai-apply-btn" type="button" class="btn btn-primary" disabled>Apply to field</button>
+    </div>
+  </dialog>
+  {{end}}
+
+  <script src="{{asset "js/app.js"}}" defer></script>
+  {{block "scripts" .}}{{end}}
+</body>
+</html>
+{{end}}

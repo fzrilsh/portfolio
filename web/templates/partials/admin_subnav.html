@@ -1,0 +1,9 @@
+{{define "cms_subnav"}}
+<nav aria-label="Content sections" class="mt-5 flex flex-wrap gap-2.5">
+  <a href="/admin/posts" class="chip-link" {{if eq .ActiveNav "posts"}}aria-current="page"{{end}}>Blog Posts</a>
+  <a href="/admin/projects" class="chip-link" {{if eq .ActiveNav "projects"}}aria-current="page"{{end}}>Projects</a>
+  <a href="/admin/achievements" class="chip-link" {{if eq .ActiveNav "achievements"}}aria-current="page"{{end}}>Achievements</a>
+  <a href="/admin/hero" class="chip-link" {{if eq .ActiveNav "hero"}}aria-current="page"{{end}}>Hero &amp; CV</a>
+  <a href="/admin/about" class="chip-link" {{if eq .ActiveNav "about"}}aria-current="page"{{end}}>About Me</a>
+</nav>
+{{end}}

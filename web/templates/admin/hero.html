@@ -1,0 +1,319 @@
+{{define "content"}}
+<div class="space-y-8">
+  <div class="border-b border-border pb-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="page-title">Hero, Contact &amp; CV</h1>
+        <p class="mt-2 text-sm text-muted">Manage the homepage hero section, portrait, technology badges, contact links, and CV PDF.</p>
+      </div>
+      <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+        {{template "icon" "external"}}
+        <span>View Homepage</span>
+      </a>
+    </div>
+    {{template "cms_subnav" .}}
+  </div>
+
+  {{if index .Errors "_form"}}
+    <div role="alert" class="rounded-sm border border-danger/50 bg-surface-elevated px-4 py-3 text-sm text-danger">
+      <strong>Could not save settings:</strong> {{index .Errors "_form"}}
+    </div>
+  {{end}}
+
+  <form action="{{.Action}}" method="POST" enctype="multipart/form-data" class="space-y-8">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="space-y-6 lg:col-span-8">
+        <section aria-labelledby="hero-identity-heading" class="rounded-md border border-border bg-surface p-6 space-y-5">
+          <h2 id="hero-identity-heading" class="section-title">Hero Identity</h2>
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label for="name" class="label">Full Name <span aria-hidden="true" class="text-accent">*</span></label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{.Form.Name}}"
+                required
+                class="input"
+                {{if index .Errors "name"}}aria-invalid="true" aria-describedby="name-error"{{end}}
+              >
+              {{if index .Errors "name"}}<p id="name-error" class="field-error">{{index .Errors "name"}}</p>{{end}}
+            </div>
+
+            <div>
+              <label for="role" class="label">Role / Title <span aria-hidden="true" class="text-accent">*</span></label>
+              <input
+                type="text"
+                id="role"
+                name="role"
+                value="{{.Form.Role}}"
+                required
+                class="input"
+                {{if index .Errors "role"}}aria-invalid="true" aria-describedby="role-error"{{end}}
+              >
+              {{if index .Errors "role"}}<p id="role-error" class="field-error">{{index .Errors "role"}}</p>{{end}}
+            </div>
+          </div>
+
+          <div>
+            <label for="availability" class="label">Availability Status</label>
+            <input
+              type="text"
+              id="availability"
+              name="availability"
+              value="{{.Form.Availability}}"
+              placeholder="Open for opportunities"
+              class="input"
+            >
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="tagline" class="label">Hero Tagline <span aria-hidden="true" class="text-accent">*</span></label>
+              <button
+                type="button"
+                data-ai-trigger
+                data-ai-context="hero_tagline"
+                data-ai-target="#tagline"
+                data-ai-title-source="#name"
+                class="inline-flex min-h-8 items-center rounded-sm border border-accent/50 bg-accent/10 px-2.5 text-xs font-medium text-accent hover:bg-accent hover:text-black"
+              >
+                AI Copywrite
+              </button>
+            </div>
+            <textarea
+              id="tagline"
+              name="tagline"
+              rows="3"
+              required
+              class="input min-h-24"
+              {{if index .Errors "tagline"}}aria-invalid="true" aria-describedby="tagline-error"{{end}}
+            >{{.Form.Tagline}}</textarea>
+            {{if index .Errors "tagline"}}<p id="tagline-error" class="field-error">{{index .Errors "tagline"}}</p>{{end}}
+          </div>
+
+          <div>
+            <label for="highlights" class="label">Hero Highlights</label>
+            <textarea
+              id="highlights"
+              name="highlights"
+              rows="4"
+              placeholder="One highlight per line"
+              class="input min-h-28 text-sm"
+              aria-describedby="highlights-hint"
+            >{{.Form.Highlights}}</textarea>
+            <p id="highlights-hint" class="hint">Enter one concise highlight per line.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="hero-contact-heading" class="rounded-md border border-border bg-surface p-6 space-y-5">
+          <h2 id="hero-contact-heading" class="section-title">Contact &amp; Social Links</h2>
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label for="email" class="label">Email Address <span aria-hidden="true" class="text-accent">*</span></label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{.Form.Email}}"
+                required
+                class="input"
+                {{if index .Errors "email"}}aria-invalid="true" aria-describedby="email-error"{{end}}
+              >
+              {{if index .Errors "email"}}<p id="email-error" class="field-error">{{index .Errors "email"}}</p>{{end}}
+            </div>
+
+            <div>
+              <label for="location" class="label">Location</label>
+              <input
+                type="text"
+                id="location"
+                name="location"
+                value="{{.Form.Location}}"
+                class="input"
+              >
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            <div>
+              <label for="whatsapp_url" class="label">WhatsApp URL</label>
+              <input type="url" id="whatsapp_url" name="whatsapp_url" value="{{.Form.WhatsAppURL}}" placeholder="https://wa.me/62..." class="input text-sm">
+            </div>
+            <div>
+              <label for="github_url" class="label">GitHub URL</label>
+              <input type="url" id="github_url" name="github_url" value="{{.Form.GitHubURL}}" placeholder="https://github.com/..." class="input text-sm">
+            </div>
+            <div>
+              <label for="linkedin_url" class="label">LinkedIn URL</label>
+              <input type="url" id="linkedin_url" name="linkedin_url" value="{{.Form.LinkedInURL}}" placeholder="https://www.linkedin.com/in/..." class="input text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label for="contact_heading" class="label">Contact CTA Heading</label>
+            <input type="text" id="contact_heading" name="contact_heading" value="{{.Form.ContactHeading}}" class="input">
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="contact_text" class="label">Contact CTA Description</label>
+              <button
+                type="button"
+                data-ai-trigger
+                data-ai-context="contact_text"
+                data-ai-target="#contact_text"
+                data-ai-title-source="#contact_heading"
+                class="inline-flex min-h-8 items-center rounded-sm border border-accent/50 bg-accent/10 px-2.5 text-xs font-medium text-accent hover:bg-accent hover:text-black"
+              >
+                AI Copywrite
+              </button>
+            </div>
+            <textarea id="contact_text" name="contact_text" rows="2" class="input min-h-20">{{.Form.ContactText}}</textarea>
+          </div>
+        </section>
+
+        <section aria-labelledby="hero-badges-heading" class="rounded-md border border-border bg-surface p-6 space-y-5" data-repeater="badges">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="hero-badges-heading" class="section-title">Core Technologies Badges</h2>
+              <p class="mt-1 text-sm text-subtle">Shown on tablet and desktop beside the hero portrait.</p>
+            </div>
+            <button type="button" data-repeater-add="badges" class="btn btn-secondary text-sm">+ Add Badge</button>
+          </div>
+
+          <div data-repeater-list="badges" class="space-y-3">
+            {{range $i, $b := .Form.Badges}}
+              <div data-repeater-item class="grid grid-cols-1 gap-3 rounded-sm border border-border bg-surface-elevated p-3 sm:grid-cols-12 sm:items-end">
+                <div class="sm:col-span-4">
+                  <label class="label text-xs">Label</label>
+                  <input type="text" name="badge_label" value="{{$b.Label}}" placeholder="Golang" required class="input text-sm">
+                </div>
+                <div class="sm:col-span-6">
+                  <label class="label text-xs">Icon Image Path</label>
+                  <input type="text" name="badge_image" value="{{$b.Image}}" placeholder="/static/images/icons/Golang.png" required class="input font-mono text-xs">
+                </div>
+                <div class="sm:col-span-2 flex justify-end">
+                  <button type="button" data-repeater-remove class="btn btn-danger w-full px-3 text-xs">Remove</button>
+                </div>
+              </div>
+            {{end}}
+          </div>
+
+          <template data-repeater-template="badges">
+            <div data-repeater-item class="grid grid-cols-1 gap-3 rounded-sm border border-border bg-surface-elevated p-3 sm:grid-cols-12 sm:items-end">
+              <div class="sm:col-span-4">
+                <label class="label text-xs">Label</label>
+                <input type="text" name="badge_label" value="" placeholder="Golang" required class="input text-sm">
+              </div>
+              <div class="sm:col-span-6">
+                <label class="label text-xs">Icon Image Path</label>
+                <input type="text" name="badge_image" value="/static/images/icons/" placeholder="/static/images/icons/Golang.png" required class="input font-mono text-xs">
+              </div>
+              <div class="sm:col-span-2 flex justify-end">
+                <button type="button" data-repeater-remove class="btn btn-danger w-full px-3 text-xs">Remove</button>
+              </div>
+            </div>
+          </template>
+        </section>
+      </div>
+
+      <aside class="space-y-6 lg:col-span-4">
+        <section aria-labelledby="avatar-heading" class="rounded-md border border-border bg-surface p-5 space-y-4">
+          <h2 id="avatar-heading" class="text-lg font-semibold text-white">Hero Portrait</h2>
+
+          <div class="flex justify-center">
+            <img
+              id="avatar-preview"
+              src="{{.Form.Avatar}}"
+              alt="Hero portrait preview"
+              width="200"
+              height="245"
+              class="h-44 w-44 rounded-full border border-border-strong bg-surface-elevated object-cover object-top"
+            >
+          </div>
+
+          <div>
+            <label for="avatar" class="label">Avatar URL</label>
+            <input type="text" id="avatar" name="avatar" value="{{.Form.Avatar}}" class="input font-mono text-xs">
+          </div>
+
+          <div>
+            <label for="avatar_file" class="label">Or upload a new portrait</label>
+            <input
+              type="file"
+              id="avatar_file"
+              name="avatar_file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              data-image-upload-for="avatar"
+              class="block w-full text-sm text-muted file:mr-3 file:min-h-11 file:rounded-sm file:border file:border-border-strong file:bg-surface-elevated file:px-4 file:text-sm file:font-medium file:text-white hover:file:border-accent"
+            >
+            <p id="avatar-status" class="hint" aria-live="polite">PNG, JPEG, WebP, or GIF (max 10 MB).</p>
+            {{if index .Errors "avatar_file"}}<p class="field-error">{{index .Errors "avatar_file"}}</p>{{end}}
+          </div>
+        </section>
+
+        <section aria-labelledby="cv-heading" class="rounded-md border border-border bg-surface p-5 space-y-4">
+          <h2 id="cv-heading" class="text-lg font-semibold text-white">Curriculum Vitae (PDF)</h2>
+
+          <div class="rounded-sm border border-border bg-surface-elevated p-3 text-sm">
+            <p class="text-xs uppercase tracking-wider text-subtle">Active CV Source</p>
+            {{if .HasCustomCV}}
+              <p class="mt-1 font-medium text-accent">Custom Uploaded PDF</p>
+              <p class="mt-0.5 text-xs text-muted">{{.CustomCVSize}} | Updated {{formatDate .CustomCVUpdatedAt}}</p>
+            {{else}}
+              <p class="mt-1 font-medium text-white">Embedded Default PDF</p>
+              <p class="mt-0.5 text-xs text-muted">Serving built-in /curriculum-vitae.pdf</p>
+            {{end}}
+            <a href="/curriculum-vitae.pdf" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-accent hover:text-white sm:min-h-0">
+              <span>Preview current PDF</span>
+              {{template "icon" "external"}}
+            </a>
+          </div>
+
+          <div>
+            <label for="cv_file" class="label">Upload Replacement CV (.pdf)</label>
+            <input
+              type="file"
+              id="cv_file"
+              name="cv_file"
+              accept="application/pdf,.pdf"
+              class="block w-full text-sm text-muted file:mr-3 file:min-h-11 file:rounded-sm file:border file:border-border-strong file:bg-surface-elevated file:px-4 file:text-sm file:font-medium file:text-white hover:file:border-accent"
+              {{if index .Errors "cv_file"}}aria-invalid="true" aria-describedby="cv-file-error"{{end}}
+            >
+            <p class="hint">Max 10 MB PDF. Takes effect immediately on /curriculum-vitae.pdf when saved.</p>
+            {{if index .Errors "cv_file"}}<p id="cv-file-error" class="field-error">{{index .Errors "cv_file"}}</p>{{end}}
+          </div>
+        </section>
+
+        <div class="rounded-md border border-border bg-surface p-5">
+          <button type="submit" class="btn btn-primary w-full">Save Hero &amp; CV Settings</button>
+        </div>
+      </aside>
+    </div>
+  </form>
+
+  {{if .HasCustomCV}}
+  <div class="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-surface p-5">
+    <div>
+      <h2 class="text-base font-semibold text-white">Revert CV to Embedded Default</h2>
+      <p class="mt-1 text-sm text-muted">Removes the custom uploaded PDF and restores the built-in CV file.</p>
+    </div>
+    <button
+      type="button"
+      data-delete-action="{{.ResetCVAction}}"
+      data-delete-title="the custom uploaded CV PDF (reverting to default)"
+      class="btn btn-danger"
+    >
+      Reset CV to Default
+    </button>
+  </div>
+  {{end}}
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

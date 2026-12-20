@@ -1,0 +1,162 @@
+{{define "content"}}
+<div class="space-y-10">
+  <div class="border-b border-border pb-6">
+    <h1 class="page-title">CMS Dashboard</h1>
+    <p class="mt-2 text-sm text-muted">
+      Manage blog posts, portfolio projects, achievements, hero identity, and about page content.
+    </p>
+    {{template "cms_subnav" .}}
+  </div>
+
+  <section aria-label="Content counts" class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div class="rounded-md border border-border bg-surface p-4">
+      <p class="text-xs uppercase tracking-wider text-subtle">Published Posts</p>
+      <p class="mt-1 text-2xl font-semibold text-white">{{.Stats.PublishedPosts}}</p>
+    </div>
+    <div class="rounded-md border border-border bg-surface p-4">
+      <p class="text-xs uppercase tracking-wider text-subtle">Draft Posts</p>
+      <p class="mt-1 text-2xl font-semibold text-white">{{.Stats.DraftPosts}}</p>
+    </div>
+    <div class="rounded-md border border-border bg-surface p-4">
+      <p class="text-xs uppercase tracking-wider text-subtle">Total Projects</p>
+      <p class="mt-1 text-2xl font-semibold text-white">{{.Stats.Projects}}</p>
+    </div>
+    <div class="rounded-md border border-border bg-surface p-4">
+      <p class="text-xs uppercase tracking-wider text-subtle">Featured Projects</p>
+      <p class="mt-1 text-2xl font-semibold text-accent">{{.Stats.FeaturedProjects}}</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="posts-heading">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="posts-heading" class="section-title">Blog Posts ({{.Stats.TotalPosts}})</h2>
+      <a href="/admin/posts" class="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:text-white sm:min-h-0">Manage posts</a>
+    </div>
+
+    {{if .Posts}}
+      <div class="overflow-x-auto rounded-md border border-border bg-surface">
+        <table class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">All blog posts</caption>
+          <thead class="border-b border-border bg-surface-elevated text-xs uppercase tracking-wider text-subtle">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-medium">Title</th>
+              <th scope="col" class="px-4 py-3 font-medium">Status</th>
+              <th scope="col" class="px-4 py-3 font-medium">Published</th>
+              <th scope="col" class="px-4 py-3 font-medium">Updated</th>
+              <th scope="col" class="px-4 py-3 text-right font-medium">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {{range .Posts}}
+              <tr class="hover:bg-surface-elevated/60">
+                <td class="px-4 py-3.5">
+                  <a href="{{.EditURL}}" class="font-medium text-white hover:text-accent">{{.Title}}</a>
+                  <div class="mt-0.5 font-mono text-xs text-subtle">/{{.Slug}}</div>
+                </td>
+                <td class="px-4 py-3.5">
+                  {{if eq .Status "published"}}
+                    <span class="inline-flex items-center rounded-xs border border-success/40 bg-success/10 px-2 py-0.5 text-xs font-medium text-success">Published</span>
+                  {{else}}
+                    <span class="inline-flex items-center rounded-xs border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">Draft</span>
+                  {{end}}
+                </td>
+                <td class="whitespace-nowrap px-4 py-3.5 text-muted">
+                  {{if not .PublishedAt.IsZero}}{{formatDate .PublishedAt}}{{else}}Unpublished{{end}}
+                </td>
+                <td class="whitespace-nowrap px-4 py-3.5 text-subtle">
+                  {{formatDate .UpdatedAt}}
+                </td>
+                <td class="px-4 py-3.5">
+                  <div class="flex flex-wrap justify-end gap-2">
+                    <a href="{{.EditURL}}" class="inline-flex min-h-11 items-center rounded-sm border border-border-strong px-3 text-xs font-medium text-white hover:border-accent hover:text-accent sm:min-h-9">Edit</a>
+                    <a href="{{.URL}}{{if eq .Status "draft"}}?preview=1{{end}}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-sm border border-border-strong px-3 text-xs font-medium text-muted hover:border-accent hover:text-white sm:min-h-9">
+                      {{if eq .Status "draft"}}Preview{{else}}View{{end}}
+                    </a>
+                    <button
+                      type="button"
+                      data-delete-action="/admin/posts/{{.ID}}/delete"
+                      data-delete-title="{{.Title}}"
+                      class="inline-flex min-h-11 items-center rounded-sm border border-danger/60 px-3 text-xs font-medium text-danger hover:bg-danger hover:text-black sm:min-h-9"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    {{else}}
+      <div class="rounded-md border border-border bg-surface p-8 text-center">
+        <p class="text-base font-medium text-white">No blog posts yet</p>
+        <p class="mt-1 text-sm text-muted">Create your first markdown article to publish it on /blog.</p>
+        <a href="/admin/posts/new" class="btn btn-primary mt-5">+ New Post</a>
+      </div>
+    {{end}}
+  </section>
+
+  <section aria-labelledby="projects-heading">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="projects-heading" class="section-title">Portfolio Projects ({{.Stats.Projects}})</h2>
+      <a href="/admin/projects" class="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:text-white sm:min-h-0">Manage projects</a>
+    </div>
+
+    {{if .Projects}}
+      <div class="overflow-x-auto rounded-md border border-border bg-surface">
+        <table class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">Portfolio projects</caption>
+          <thead class="border-b border-border bg-surface-elevated text-xs uppercase tracking-wider text-subtle">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-medium">Project</th>
+              <th scope="col" class="px-4 py-3 font-medium">Visibility</th>
+              <th scope="col" class="px-4 py-3 font-medium">Order</th>
+              <th scope="col" class="px-4 py-3 text-right font-medium">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {{range .Projects}}
+              <tr class="hover:bg-surface-elevated/60">
+                <td class="px-4 py-3.5">
+                  <a href="/admin/projects/{{.ID}}/edit" class="font-medium text-white hover:text-accent">{{.Title}}</a>
+                  <div class="mt-0.5 font-mono text-xs text-subtle">{{.URL}}</div>
+                </td>
+                <td class="px-4 py-3.5">
+                  {{if .Featured}}
+                    <span class="inline-flex items-center rounded-xs border border-accent/40 bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">Featured</span>
+                  {{else}}
+                    <span class="text-xs text-subtle">Projects page only</span>
+                  {{end}}
+                </td>
+                <td class="px-4 py-3.5 text-muted">{{.SortOrder}}</td>
+                <td class="px-4 py-3.5">
+                  <div class="flex flex-wrap justify-end gap-2">
+                    <a href="/admin/projects/{{.ID}}/edit" class="inline-flex min-h-11 items-center rounded-sm border border-border-strong px-3 text-xs font-medium text-white hover:border-accent hover:text-accent sm:min-h-9">Edit</a>
+                    <a href="{{.URL}}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-sm border border-border-strong px-3 text-xs font-medium text-muted hover:border-accent hover:text-white sm:min-h-9">View</a>
+                    <button
+                      type="button"
+                      data-delete-action="/admin/projects/{{.ID}}/delete"
+                      data-delete-title="{{.Title}}"
+                      class="inline-flex min-h-11 items-center rounded-sm border border-danger/60 px-3 text-xs font-medium text-danger hover:bg-danger hover:text-black sm:min-h-9"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    {{else}}
+      <div class="rounded-md border border-border bg-surface p-8 text-center">
+        <p class="text-base font-medium text-white">No projects yet</p>
+        <p class="mt-1 text-sm text-muted">Add your first portfolio project.</p>
+        <a href="/admin/projects/new" class="btn btn-primary mt-5">+ New Project</a>
+      </div>
+    {{end}}
+  </section>
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

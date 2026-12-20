@@ -1,0 +1,47 @@
+{{define "pagination"}}
+{{- if gt .TotalPages 1 -}}
+<nav aria-label="Pagination" class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8">
+  <div class="text-sm text-subtle">
+    Page {{.Page}} of {{.TotalPages}} ({{.Total}} total)
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    {{if .HasPrev}}
+      <a href="{{.PrevURL}}" class="chip-link" rel="prev">Previous</a>
+    {{else}}
+      <span class="inline-flex min-h-11 items-center rounded-sm border border-border px-4 text-[0.9375rem] text-subtle opacity-50" aria-disabled="true">Previous</span>
+    {{end}}
+
+    {{range .Pages}}
+      <a href="{{.URL}}" class="chip-link" {{if .Current}}aria-current="page"{{end}}>{{.Number}}</a>
+    {{end}}
+
+    {{if .HasNext}}
+      <a href="{{.NextURL}}" class="chip-link" rel="next">Next</a>
+    {{else}}
+      <span class="inline-flex min-h-11 items-center rounded-sm border border-border px-4 text-[0.9375rem] text-subtle opacity-50" aria-disabled="true">Next</span>
+    {{end}}
+  </div>
+</nav>
+{{- end -}}
+{{end}}
+
+{{define "breadcrumbs"}}
+{{- if . -}}
+<nav aria-label="Breadcrumb" class="mb-6">
+  <ol class="flex flex-wrap items-center gap-2 text-sm text-subtle">
+    {{range $i, $b := .}}
+      {{if gt $i 0}}
+        <li aria-hidden="true" class="text-subtle">/</li>
+      {{end}}
+      <li>
+        {{if $b.URL}}
+          <a href="{{$b.URL}}" class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-accent sm:min-h-0">{{$b.Name}}</a>
+        {{else}}
+          <span class="text-white" aria-current="page">{{$b.Name}}</span>
+        {{end}}
+      </li>
+    {{end}}
+  </ol>
+</nav>
+{{- end -}}
+{{end}}

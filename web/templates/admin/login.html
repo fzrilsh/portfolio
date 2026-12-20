@@ -1,0 +1,62 @@
+{{define "content"}}
+<div class="mx-auto max-w-md py-12 sm:py-20">
+  <div class="rounded-md border border-border bg-surface p-7 sm:p-8">
+    <div class="mb-6 flex items-center gap-3">
+      <img src="/static/images/logo.png" alt="" width="36" height="36" class="h-9 w-9 object-contain">
+      <div>
+        <h1 class="text-2xl font-semibold text-white">Admin Sign In</h1>
+        <p class="text-sm text-subtle">Portfolio &amp; Blog CMS</p>
+      </div>
+    </div>
+
+    {{if .Error}}
+      <div role="alert" class="mb-6 rounded-sm border border-danger/50 bg-surface-elevated px-4 py-3 text-sm text-danger">
+        <strong>Sign in failed:</strong> {{.Error}}
+      </div>
+    {{end}}
+
+    <form action="/admin/login" method="POST" class="space-y-5">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      {{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}
+
+      <div>
+        <label for="username" class="label">Username <span aria-hidden="true" class="text-accent">*</span></label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          value="{{.Username}}"
+          required
+          autocomplete="username"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="next"
+          class="input"
+        >
+      </div>
+
+      <div>
+        <label for="password" class="label">Password <span aria-hidden="true" class="text-accent">*</span></label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+          autocomplete="current-password"
+          enterkeyhint="done"
+          class="input"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full">Sign in</button>
+    </form>
+
+    <div class="mt-6 border-t border-border pt-4 text-center">
+      <a href="/" class="inline-flex min-h-11 items-center text-sm text-muted hover:text-accent">Return to public site</a>
+    </div>
+  </div>
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

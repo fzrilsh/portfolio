@@ -1,0 +1,131 @@
+{{define "head_extra"}}{{end}}
+{{define "content"}}
+<div class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+  {{if .IsPreview}}
+    <div role="status" class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-warning/50 bg-surface-elevated px-4 py-3 text-sm text-warning">
+      <span><strong>Draft Preview:</strong> This article is not publicly visible yet.</span>
+      {{if .Post.EditURL}}
+        <a href="{{.Post.EditURL}}" class="btn btn-secondary text-xs">Return to editor</a>
+      {{end}}
+    </div>
+  {{end}}
+
+  {{template "breadcrumbs" .Breadcrumbs}}
+
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+    <article class="min-w-0 lg:col-span-8">
+      <header class="mb-8 border-b border-border pb-8">
+        <div class="mb-4 flex flex-wrap items-center gap-3 text-sm text-subtle">
+          <time datetime="{{isoDate .Post.PublishedAt}}">{{fmtDate .Post.PublishedAt}}</time>
+          {{if and (not .Post.UpdatedAt.IsZero) (ne (fmtDate .Post.UpdatedAt) (fmtDate .Post.PublishedAt))}}
+            <span aria-hidden="true">|</span>
+            <span>Updated <time datetime="{{isoDate .Post.UpdatedAt}}">{{fmtDate .Post.UpdatedAt}}</time></span>
+          {{end}}
+          <span aria-hidden="true">|</span>
+          <span>{{.Post.ReadingTime}} min read</span>
+        </div>
+
+        <h1 class="page-title">{{.Post.Title}}</h1>
+
+        {{if .Post.Tags}}
+          <div class="mt-5 flex flex-wrap gap-2">
+            {{range .Post.Tags}}
+              <a href="/blog/tags/{{lower .}}" class="chip transition-colors hover:border-accent hover:text-accent">#{{.}}</a>
+            {{end}}
+          </div>
+        {{end}}
+
+        {{if .IsAdmin}}
+          <div class="mt-5">
+            <a href="{{.Post.EditURL}}" class="btn btn-secondary text-sm">Edit post</a>
+          </div>
+        {{end}}
+      </header>
+
+      {{if .Post.CoverImage}}
+        <figure class="mb-8 overflow-hidden rounded-lg border border-border bg-surface-elevated">
+          <img
+            src="{{.Post.CoverImage}}"
+            alt="{{.Post.Title}} cover image"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+            class="aspect-[16/9] w-full object-cover"
+          >
+        </figure>
+      {{end}}
+
+      {{if .TOC}}
+        <details class="mb-8 rounded-md border border-border bg-surface p-5 lg:hidden">
+          <summary class="text-sm font-semibold text-white">Table of contents</summary>
+          <ul class="mt-3 space-y-2 text-sm">
+            {{range .TOC}}
+              <li class="{{if eq .Level 3}}pl-4{{end}}">
+                <a href="#{{.ID}}" class="text-muted hover:text-accent">{{.Text}}</a>
+              </li>
+            {{end}}
+          </ul>
+        </details>
+      {{end}}
+
+      <div class="prose-content">
+        {{.ContentHTML}}
+      </div>
+
+      {{if or .PrevPost .NextPost}}
+      <nav aria-label="Article navigation" class="mt-14 grid grid-cols-1 gap-4 border-t border-border pt-8 sm:grid-cols-2">
+        <div>
+          {{if .PrevPost}}
+            <a href="{{.PrevPost.URL}}" class="block rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent">
+              <span class="block text-xs text-subtle">Older post</span>
+              <span class="mt-1 block font-medium text-white">{{.PrevPost.Title}}</span>
+            </a>
+          {{end}}
+        </div>
+        <div class="sm:text-right">
+          {{if .NextPost}}
+            <a href="{{.NextPost.URL}}" class="block rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent">
+              <span class="block text-xs text-subtle">Newer post</span>
+              <span class="mt-1 block font-medium text-white">{{.NextPost.Title}}</span>
+            </a>
+          {{end}}
+        </div>
+      </nav>
+      {{end}}
+
+      {{if .Related}}
+      <section aria-labelledby="related-posts-heading" class="mt-14 border-t border-border pt-10">
+        <h2 id="related-posts-heading" class="section-title mb-6">Related Articles</h2>
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {{range .Related}}
+            <article class="rounded-md border border-border bg-surface p-5 transition-colors hover:border-accent">
+              <time datetime="{{isoDate .PublishedAt}}" class="text-xs text-subtle">{{fmtDate .PublishedAt}}</time>
+              <h3 class="mt-2 text-lg font-semibold text-white">
+                <a href="{{.URL}}" class="hover:text-accent">{{.Title}}</a>
+              </h3>
+              <p class="mt-2 text-sm text-muted">{{truncate .Excerpt 110}}</p>
+            </article>
+          {{end}}
+        </div>
+      </section>
+      {{end}}
+    </article>
+
+    {{if .TOC}}
+    <aside aria-label="Table of contents" class="hidden lg:col-span-4 lg:block">
+      <div class="sticky top-24 rounded-md border border-border bg-surface p-6">
+        <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-white">On this page</h2>
+        <ul class="space-y-2.5 text-sm">
+          {{range .TOC}}
+            <li class="{{if eq .Level 3}}pl-4{{end}}">
+              <a href="#{{.ID}}" class="block text-muted transition-colors hover:text-accent">{{.Text}}</a>
+            </li>
+          {{end}}
+        </ul>
+      </div>
+    </aside>
+    {{end}}
+  </div>
+</div>
+{{end}}
+{{define "scripts"}}{{end}}

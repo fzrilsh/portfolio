@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio_dev_password
+      POSTGRES_DB: portfolio
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - portfolio_dev_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: "80"
+      DATABASE_URL: postgres://portfolio:portfolio_dev_password@postgres:5432/portfolio?sslmode=disable
+      SITE_URL: http://localhost:18080
+      UPLOADS_DIR: /app/uploads
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: dev-admin-password
+      SESSION_SECRET: dev-session-secret-change-in-production
+      SEED_ON_STARTUP: "true"
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - portfolio_dev_uploads:/app/uploads
+
+volumes:
+  portfolio_dev_pgdata:
+  portfolio_dev_uploads:

@@ -1,0 +1,326 @@
+{{define "content"}}
+<div class="space-y-8">
+  <div class="border-b border-border pb-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="page-title">About Me Content</h1>
+        <p class="mt-2 text-sm text-muted">Edit bio, technical skills, work experience, education, and certifications.</p>
+      </div>
+      <a href="/about" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+        {{template "icon" "external"}}
+        <span>View /about</span>
+      </a>
+    </div>
+    {{template "cms_subnav" .}}
+  </div>
+
+  {{if index .Errors "_form"}}
+    <div role="alert" class="rounded-sm border border-danger/50 bg-surface-elevated px-4 py-3 text-sm text-danger">
+      <strong>Could not save About Me content:</strong> {{index .Errors "_form"}}
+    </div>
+  {{end}}
+
+  <form action="{{.Action}}" method="POST" class="space-y-8">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
+    <section aria-labelledby="about-bio-heading" class="rounded-md border border-border bg-surface p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="about-bio-heading" class="section-title">About Narrative</h2>
+        <button
+          type="button"
+          data-ai-trigger
+          data-ai-context="about_bio"
+          data-ai-target="#about"
+          class="inline-flex min-h-9 items-center rounded-sm border border-accent/50 bg-accent/10 px-3 text-xs font-medium text-accent hover:bg-accent hover:text-black"
+        >
+          AI Copywrite
+        </button>
+      </div>
+      <div>
+        <label for="about" class="label">Biography Paragraph <span aria-hidden="true" class="text-accent">*</span></label>
+        <textarea
+          id="about"
+          name="about"
+          rows="4"
+          required
+          class="input min-h-28"
+          {{if index .Errors "about"}}aria-invalid="true" aria-describedby="about-error"{{end}}
+        >{{.About}}</textarea>
+        {{if index .Errors "about"}}<p id="about-error" class="field-error">{{index .Errors "about"}}</p>{{end}}
+      </div>
+    </section>
+
+    <section aria-labelledby="about-skills-heading" class="rounded-md border border-border bg-surface p-6 space-y-5" data-repeater="skills">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="about-skills-heading" class="section-title">Technical Skills</h2>
+        <button type="button" data-repeater-add="skills" class="btn btn-secondary text-sm">+ Add Skill Group</button>
+      </div>
+
+      <div data-repeater-list="skills" class="space-y-3">
+        {{range .SkillGroups}}
+          <div data-repeater-item class="grid grid-cols-1 gap-3 rounded-sm border border-border bg-surface-elevated p-4 sm:grid-cols-12 sm:items-end">
+            <div class="sm:col-span-4">
+              <label class="label text-xs">Category</label>
+              <input type="text" name="skill_category" value="{{.Category}}" required class="input text-sm">
+            </div>
+            <div class="sm:col-span-6">
+              <label class="label text-xs">Skills (comma-separated)</label>
+              <input type="text" name="skill_items" value="{{.Items}}" required class="input text-sm">
+            </div>
+            <div class="sm:col-span-2">
+              <button type="button" data-repeater-remove class="btn btn-danger w-full px-3 text-xs">Remove</button>
+            </div>
+          </div>
+        {{end}}
+      </div>
+
+      <template data-repeater-template="skills">
+        <div data-repeater-item class="grid grid-cols-1 gap-3 rounded-sm border border-border bg-surface-elevated p-4 sm:grid-cols-12 sm:items-end">
+          <div class="sm:col-span-4">
+            <label class="label text-xs">Category</label>
+            <input type="text" name="skill_category" value="" placeholder="Backend" required class="input text-sm">
+          </div>
+          <div class="sm:col-span-6">
+            <label class="label text-xs">Skills (comma-separated)</label>
+            <input type="text" name="skill_items" value="" placeholder="Go, Laravel, PostgreSQL" required class="input text-sm">
+          </div>
+          <div class="sm:col-span-2">
+            <button type="button" data-repeater-remove class="btn btn-danger w-full px-3 text-xs">Remove</button>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <section aria-labelledby="about-exp-heading" class="rounded-md border border-border bg-surface p-6 space-y-5" data-repeater="experience">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="about-exp-heading" class="section-title">Work Experience</h2>
+        <button type="button" data-repeater-add="experience" class="btn btn-secondary text-sm">+ Add Experience</button>
+      </div>
+
+      <div data-repeater-list="experience" class="space-y-4">
+        {{range .Experience}}
+          <div data-repeater-item class="rounded-sm border border-border bg-surface-elevated p-4 space-y-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label class="label text-xs">Company</label>
+                <input type="text" name="exp_company" value="{{.Company}}" required class="input text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">Role</label>
+                <input type="text" name="exp_role" value="{{.Role}}" required class="input text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">Type</label>
+                <input type="text" name="exp_type" value="{{.Type}}" placeholder="Full-time / Internship / Team Leader" class="input text-sm">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
+              <div>
+                <label class="label text-xs">Period</label>
+                <input type="text" name="exp_period" value="{{.Period}}" placeholder="March 2026 - Present" class="input text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">Location</label>
+                <input type="text" name="exp_location" value="{{.Location}}" placeholder="Hybrid / Remote" class="input text-sm">
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="flex min-h-11 items-center gap-2 text-sm text-white">
+                  <input type="hidden" name="exp_current" value="{{if .Current}}1{{else}}0{{end}}" data-sync-hidden>
+                  <input type="checkbox" {{if .Current}}checked{{end}} data-sync-checkbox class="h-4 w-4 accent-accent">
+                  <span>Current role</span>
+                </label>
+                <button type="button" data-repeater-remove class="btn btn-danger px-3 text-xs">Remove</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="label text-xs">Responsibilities (one per line)</label>
+              <textarea name="exp_responsibilities" rows="3" class="input min-h-24 text-sm">{{.Responsibilities}}</textarea>
+            </div>
+          </div>
+        {{end}}
+      </div>
+
+      <template data-repeater-template="experience">
+        <div data-repeater-item class="rounded-sm border border-border bg-surface-elevated p-4 space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label class="label text-xs">Company</label>
+              <input type="text" name="exp_company" value="" required class="input text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">Role</label>
+              <input type="text" name="exp_role" value="" required class="input text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">Type</label>
+              <input type="text" name="exp_type" value="" placeholder="Team Leader" class="input text-sm">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
+            <div>
+              <label class="label text-xs">Period</label>
+              <input type="text" name="exp_period" value="" placeholder="2026 - Present" class="input text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">Location</label>
+              <input type="text" name="exp_location" value="" placeholder="Remote" class="input text-sm">
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label class="flex min-h-11 items-center gap-2 text-sm text-white">
+                <input type="hidden" name="exp_current" value="0" data-sync-hidden>
+                <input type="checkbox" data-sync-checkbox class="h-4 w-4 accent-accent">
+                <span>Current role</span>
+              </label>
+              <button type="button" data-repeater-remove class="btn btn-danger px-3 text-xs">Remove</button>
+            </div>
+          </div>
+          <div>
+            <label class="label text-xs">Responsibilities (one per line)</label>
+            <textarea name="exp_responsibilities" rows="3" class="input min-h-24 text-sm"></textarea>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <section aria-labelledby="about-edu-heading" class="rounded-md border border-border bg-surface p-6 space-y-5" data-repeater="education">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="about-edu-heading" class="section-title">Education</h2>
+        <button type="button" data-repeater-add="education" class="btn btn-secondary text-sm">+ Add Education</button>
+      </div>
+
+      <div data-repeater-list="education" class="space-y-4">
+        {{range .Education}}
+          <div data-repeater-item class="rounded-sm border border-border bg-surface-elevated p-4 space-y-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label class="label text-xs">Degree / Program</label>
+                <input type="text" name="edu_degree" value="{{.Degree}}" required class="input text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">Institution</label>
+                <input type="text" name="edu_institution" value="{{.Institution}}" required class="input text-sm">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
+              <div>
+                <label class="label text-xs">Period</label>
+                <input type="text" name="edu_period" value="{{.Period}}" class="input text-sm">
+              </div>
+              <div>
+                <label class="label text-xs">Status Label</label>
+                <input type="text" name="edu_status" value="{{.StatusLabel}}" placeholder="In Progress / Completed" class="input text-sm">
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="flex min-h-11 items-center gap-2 text-sm text-white">
+                  <input type="hidden" name="edu_ongoing" value="{{if .Ongoing}}1{{else}}0{{end}}" data-sync-hidden>
+                  <input type="checkbox" {{if .Ongoing}}checked{{end}} data-sync-checkbox class="h-4 w-4 accent-accent">
+                  <span>Ongoing</span>
+                </label>
+                <button type="button" data-repeater-remove class="btn btn-danger px-3 text-xs">Remove</button>
+              </div>
+            </div>
+          </div>
+        {{end}}
+      </div>
+
+      <template data-repeater-template="education">
+        <div data-repeater-item class="rounded-sm border border-border bg-surface-elevated p-4 space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label text-xs">Degree / Program</label>
+              <input type="text" name="edu_degree" value="" required class="input text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">Institution</label>
+              <input type="text" name="edu_institution" value="" required class="input text-sm">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
+            <div>
+              <label class="label text-xs">Period</label>
+              <input type="text" name="edu_period" value="" class="input text-sm">
+            </div>
+            <div>
+              <label class="label text-xs">Status Label</label>
+              <input type="text" name="edu_status" value="Completed" class="input text-sm">
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label class="flex min-h-11 items-center gap-2 text-sm text-white">
+                <input type="hidden" name="edu_ongoing" value="0" data-sync-hidden>
+                <input type="checkbox" data-sync-checkbox class="h-4 w-4 accent-accent">
+                <span>Ongoing</span>
+              </label>
+              <button type="button" data-repeater-remove class="btn btn-danger px-3 text-xs">Remove</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <section aria-labelledby="about-certs-heading" class="rounded-md border border-border bg-surface p-6 space-y-5" data-repeater="certs">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="about-certs-heading" class="section-title">Certifications</h2>
+        <button type="button" data-repeater-add="certs" class="btn btn-secondary text-sm">+ Add Certification</button>
+      </div>
+
+      <div data-repeater-list="certs" class="space-y-3">
+        {{range .Certifications}}
+          <div data-repeater-item class="grid grid-cols-1 gap-3 rounded-sm border border-border bg-surface-elevated p-4 sm:grid-cols-12 sm:items-end">
+            <div class="sm:col-span-3">
+              <label class="label text-xs">Label</label>
+              <input type="text" name="cert_label" value="{{.Label}}" class="input text-sm">
+            </div>
+            <div class="sm:col-span-4">
+              <label class="label text-xs">Title</label>
+              <input type="text" name="cert_title" value="{{.Title}}" required class="input text-sm">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="label text-xs">Field</label>
+              <input type="text" name="cert_field" value="{{.Field}}" class="input text-sm">
+            </div>
+            <div class="sm:col-span-2">
+              <button type="button" data-repeater-remove class="btn btn-danger w-full px-3 text-xs">Remove</button>
+            </div>
+          </div>
+        {{end}}
+      </div>
+
+      <template data-repeater-template="certs">
+        <div data-repeater-item class="grid grid-cols-1 gap-3 rounded-sm border border-border bg-surface-elevated p-4 sm:grid-cols-12 sm:items-end">
+          <div class="sm:col-span-3">
+            <label class="label text-xs">Label</label>
+            <input type="text" name="cert_label" value="Professional Certification" class="input text-sm">
+          </div>
+          <div class="sm:col-span-4">
+            <label class="label text-xs">Title</label>
+            <input type="text" name="cert_title" value="" required class="input text-sm">
+          </div>
+          <div class="sm:col-span-3">
+            <label class="label text-xs">Field</label>
+            <input type="text" name="cert_field" value="" class="input text-sm">
+          </div>
+          <div class="sm:col-span-2">
+            <button type="button" data-repeater-remove class="btn btn-danger w-full px-3 text-xs">Remove</button>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <div class="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-surface p-6">
+      <div>
+        <h2 class="text-lg font-semibold text-white">Achievements &amp; Awards</h2>
+        <p class="mt-1 text-sm text-muted">Competition honors and awards are now managed in their own dedicated section.</p>
+      </div>
+      <a href="/admin/achievements" class="btn btn-secondary">Manage Achievements &amp; Awards</a>
+    </div>
+
+    <div class="flex justify-end">
+      <button type="submit" class="btn btn-primary">Save About Me Content</button>
+    </div>
+  </form>
+</div>
+{{end}}
+{{define "head_extra"}}{{end}}
+{{define "scripts"}}{{end}}

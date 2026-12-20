@@ -1,0 +1,23 @@
+  portfolio:
+    image: ghcr.io/fzrilsh/portfolio:latest
+    restart: unless-stopped
+    networks: [internal]
+    depends_on: [postgres]
+    env_file: /home/deploy/services/portfolio/.env
+    environment:
+      - TZ=Asia/Jakarta
+      - PORT=80
+    volumes:
+      - /home/deploy/services/portfolio/uploads:/app/uploads
+    mem_limit: 64m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:80/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

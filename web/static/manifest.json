@@ -1,0 +1,23 @@
+{
+  "short_name": "Fazril Syaveral Hillaby",
+  "name": "Fazril Syaveral Hillaby - Fullstack Developer",
+  "description": "Fullstack Developer Portfolio",
+  "icons": [
+    {
+      "src": "/static/images/logo.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/logo.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#000000",
+  "background_color": "#000000"
+}
