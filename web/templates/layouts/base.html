@@ -43,7 +43,7 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <header class="sticky top-0 z-50 border-b border-border bg-black/90 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+    <div class="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-4 px-6 py-3.5 md:px-10">
       <a href="/" class="inline-flex min-h-11 items-center gap-3 text-white no-underline hover:text-accent">
         <img src="/static/images/logo.png" alt="" width="36" height="36" class="h-9 w-9 shrink-0 object-contain">
         <span class="text-base font-semibold tracking-tight">{{.Profile.Name}}</span>
@@ -117,8 +117,8 @@
     {{template "content" .}}
   </main>
 
-  <footer id="contact" class="border-t border-border bg-surface px-5 py-12 sm:px-8">
-    <div class="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:items-center md:justify-between">
+  <footer id="contact" class="border-t border-border bg-surface py-12">
+    <div class="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-6 md:flex-row md:items-center md:justify-between md:px-10">
       <div>
         <p class="text-base font-semibold text-white">{{.Profile.Name}}</p>
         <p class="mt-1 text-sm text-subtle">{{.Profile.Role}} | {{.Profile.Location}}</p>
